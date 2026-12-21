@@ -1,0 +1,1666 @@
+<!doctype html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Self-Study Map — Daily Study &amp; Routine Tracker</title>
+<meta name="description" content="A calm daily study and routine tracker with built-in Kids, Student and Adult presets. Works offline, saves in your browser, no account needed.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111214'/%3E%3Cpath d='M17 33l10 10 20-22' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F1F3F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --study: #2563EB;
+  --sport: #D97706;
+  --music: #7C3AED;
+  --life: #059669;
+  --ok: #16A34A;
+  --warn: #D97706;
+  --danger: #DC2626;
+  --radius-card: 20px;
+  --radius-item: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --study: #60A5FA;
+    --sport: #FBBF24;
+    --music: #A78BFA;
+    --life: #34D399;
+    --ok: #4ADE80;
+    --warn: #FBBF24;
+    --danger: #F87171;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: normal;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  padding: max(14px, env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+}
+.wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 2px 2px 0;
+}
+.header-left { display: grid; gap: 2px; min-width: 0; }
+.header-right { display: flex; align-items: center; gap: 8px; flex: none; }
+h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.header-meta {
+  font-size: 13px;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.preset-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 3px;
+  flex: none;
+}
+.lang-switch a, .lang-switch span {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  min-width: 40px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: .02em;
+}
+.lang-switch a { color: var(--quiet); }
+.lang-switch a:active { transform: scale(.96); }
+.lang-switch .lang-current { background: var(--key); color: var(--on-key); }
+/* Top Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--card);
+  padding: 5px;
+  border-radius: 16px;
+}
+.tab-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+  min-height: 46px;
+  min-width: 0;
+  border-radius: 11px;
+  padding: 4px 6px;
+  cursor: pointer;
+  white-space: normal;
+  transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+}
+.tab-btn:active { transform: scale(.96); }
+.tab-btn[aria-selected="true"] {
+  background: var(--key);
+  color: var(--on-key);
+}
+.panel { display: none; gap: 14px; }
+.panel.active { display: grid; }
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  min-width: 0;
+}
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.meta {
+  font-size: 13px;
+  color: var(--quiet);
+}
+.meta.over { color: var(--danger); font-weight: 600; }
+/* Date strip */
+.date-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.icon-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.icon-btn:active { transform: scale(.93); }
+.date-pill {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.jump-today {
+  display: block;
+  margin: -4px auto 12px;
+  min-height: 36px;
+}
+.summary-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.big-num {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.big-unit {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--quiet);
+  margin-left: 3px;
+}
+.summary-msg {
+  font-size: 14px;
+  color: var(--quiet);
+  text-align: right;
+}
+.bar-track {
+  margin-top: 12px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--key);
+  transition: width 220ms ease-out;
+}
+.legend {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 999px; flex: none; }
+/* Checklist */
+.list { display: grid; gap: 4px; }
+.task-row {
+  appearance: none;
+  border: 0;
+  width: 100%;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  min-height: 50px;
+  padding: 10px 8px;
+  border-radius: var(--radius-item);
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.task-row:active { transform: scale(.98); background: var(--fill); }
+.task-row[aria-checked="true"] .task-title,
+.task-row[aria-checked="true"] .task-time {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+.check {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--quiet);
+  display: grid;
+  place-items: center;
+  transition: background 140ms ease-out, border-color 140ms ease-out;
+}
+.check svg {
+  width: 14px;
+  height: 14px;
+  stroke: var(--on-key);
+  stroke-width: 2.5;
+  fill: none;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+[aria-checked="true"] .check {
+  background: var(--key);
+  border-color: var(--key);
+}
+[aria-checked="true"] .check svg { opacity: 1; }
+.task-body { display: grid; gap: 2px; min-width: 0; }
+.task-title-line { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.task-title { font-size: 15px; font-weight: 500; }
+.task-sub { font-size: 12px; color: var(--quiet); padding-left: 15px; }
+.task-time { font-size: 13px; color: var(--quiet); white-space: nowrap; }
+/* Phone / block tiles */
+.phone-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.phone-tile {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  border-radius: var(--radius-item);
+  min-height: 82px;
+  padding: 12px 6px;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  align-content: center;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+}
+.phone-tile:active { transform: scale(.96); }
+.phone-tile[aria-checked="true"] {
+  background: var(--key);
+  color: var(--on-key);
+}
+.phone-tile[aria-checked="true"] .phone-sub { color: var(--on-key); opacity: .78; }
+.phone-label { font-size: 14px; font-weight: 700; }
+.phone-mins { font-size: 16px; font-weight: 700; }
+.phone-sub { font-size: 11px; color: var(--quiet); }
+/* Calendar */
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.cal-month { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.cal-dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--quiet);
+  margin-bottom: 6px;
+}
+.cal-dow span.sun { color: var(--danger); }
+.cal-dow span.sat { color: var(--study); }
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.cal-cell {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  min-height: 54px;
+  border-radius: 12px;
+  padding: 6px 2px;
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.cal-cell:active { transform: scale(.94); background: var(--fill); }
+.cal-cell.other { opacity: .35; }
+.cal-cell.selected { background: var(--key); color: var(--on-key); }
+.cal-cell.selected .cal-pct { color: var(--on-key); opacity: .82; }
+.cal-cell.today:not(.selected) { background: var(--fill); font-weight: 700; }
+.cal-day { font-size: 14px; font-weight: 600; }
+.cal-pct { font-size: 10px; color: var(--quiet); min-height: 12px; }
+.cal-dot-row { display: flex; gap: 3px; height: 6px; align-items: center; }
+.cal-badge-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--ok); }
+.cal-badge-dot.mid { background: var(--warn); }
+/* Forms & Controls */
+.form-stack { display: grid; gap: 10px; }
+.row-2 { display: grid; grid-template-columns: 1fr 120px; gap: 8px; }
+.row-2b { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.row-2b > * { min-width: 0; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 90px; gap: 8px; }
+input[type="text"], input[type="time"], textarea, select {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  border-radius: var(--radius-item);
+  padding: 11px 13px;
+  min-height: 44px;
+  width: 100%;
+  outline: none;
+}
+input[type="text"]::placeholder, textarea::placeholder { color: var(--faint); }
+input[type="text"]:focus, input[type="time"]:focus, textarea:focus, select:focus { box-shadow: 0 0 0 2px var(--key); }
+textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+label.field-label { font-size: 12px; color: var(--quiet); display: grid; gap: 6px; }
+.btn-primary {
+  appearance: none;
+  border: 0;
+  background: var(--key);
+  color: var(--on-key);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: var(--radius-item);
+  padding: 0 16px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.btn-primary:active { transform: scale(.97); }
+.btn-soft {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 40px;
+  border-radius: 10px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+.btn-soft:active { transform: scale(.97); }
+.btn-soft-lg { min-height: 44px; border-radius: var(--radius-item); font-size: 14px; }
+.del-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  font: inherit;
+  font-size: 13px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.del-btn:active { background: var(--fill); color: var(--danger); }
+.item-with-del {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px;
+}
+.wish-main {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  min-height: 48px;
+  padding: 8px 6px;
+  border-radius: var(--radius-item);
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.wish-main:active { background: var(--fill); }
+.wish-main[aria-checked="true"] .wish-text { color: var(--faint); text-decoration: line-through; }
+.wish-body { display: grid; gap: 3px; min-width: 0; }
+.wish-text { font-size: 14px; font-weight: 500; }
+.wish-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.wish-when { font-size: 12px; color: var(--quiet); white-space: nowrap; }
+.goal-tag { font-size: 11px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+.wish-note { font-size: 12px; color: var(--quiet); }
+.cfg-task-info { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 4px; }
+.sleep-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sleep-box { min-width: 0; }
+.sleep-box { background: var(--fill); border-radius: var(--radius-item); padding: 12px; display: grid; gap: 8px; }
+.sleep-box-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--quiet); }
+.sleep-time-input { appearance: none; border: 0; background: var(--card); color: var(--text); font: inherit; font-size: 16px; font-weight: 700; border-radius: 10px; padding: 8px 10px; min-height: 44px; width: 100%; min-width: 0; }
+.sleep-check-btn { appearance: none; border: 0; background: var(--card); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; min-height: 40px; border-radius: 10px; cursor: pointer; transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out; }
+.sleep-check-btn:active { transform: scale(.96); }
+.sleep-check-btn[aria-checked="true"] { background: var(--key); color: var(--on-key); }
+.cfg-task-text { display: grid; gap: 2px; min-width: 0; }
+.cfg-task-title { font-size: 14px; font-weight: 600; }
+.cfg-task-meta { font-size: 12px; color: var(--quiet); }
+.empty { font-size: 13px; color: var(--faint); padding: 8px 4px 2px; }
+.saved-hint { font-size: 12px; color: var(--ok); min-height: 16px; }
+.foot { text-align: center; font-size: 12px; color: var(--faint); padding: 4px 0 0; }
+/* Preset picker (Setup) */
+.preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.preset-card {
+  appearance: none;
+  border: 1.5px solid transparent;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  border-radius: var(--radius-item);
+  padding: 12px;
+  min-height: 44px;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  cursor: pointer;
+  transition: transform 120ms ease-out, border-color 140ms ease-out;
+}
+.preset-card:active { transform: scale(.97); }
+.preset-card[aria-pressed="true"] { border-color: var(--key); }
+.pc-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pc-name { font-size: 15px; font-weight: 700; }
+.pc-state { font-size: 11px; font-weight: 700; color: var(--quiet); }
+.preset-card[aria-pressed="true"] .pc-state { color: var(--ok); }
+.pc-desc { font-size: 12px; color: var(--quiet); line-height: 1.45; }
+.pc-meta { font-size: 11px; color: var(--faint); }
+.backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.help-text { font-size: 13px; color: var(--quiet); line-height: 1.55; margin: 0 0 12px; }
+/* Welcome modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(0 0 0 / .45);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+}
+.modal-card {
+  background: var(--card);
+  color: var(--text);
+  border-radius: 22px;
+  padding: 20px;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  box-shadow: 0 18px 50px rgb(0 0 0 / .28);
+  display: grid;
+  gap: 6px;
+}
+.modal-kicker { margin: 0; font-size: 12px; font-weight: 700; color: var(--quiet); letter-spacing: .04em; text-transform: uppercase; }
+.modal-card h2 { font-size: 20px; letter-spacing: -0.02em; margin: 0; }
+.modal-desc { margin: 0 0 10px; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+.preset-options { display: grid; gap: 8px; }
+.preset-option {
+  appearance: none;
+  border: 0;
+  width: 100%;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  border-radius: 14px;
+  padding: 14px;
+  min-height: 44px;
+  display: grid;
+  gap: 3px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.preset-option:active { transform: scale(.98); }
+.preset-option-name { font-size: 16px; font-weight: 700; }
+.preset-option-desc { font-size: 13px; color: var(--quiet); line-height: 1.4; }
+.preset-option-meta { font-size: 11px; color: var(--faint); }
+@media (max-width: 640px) {
+  .preset-grid { grid-template-columns: 1fr; }
+  .row-3 { grid-template-columns: 1fr 1fr; }
+  .row-3 select { grid-column: span 2; }
+}
+@media (max-width: 380px) {
+  body { padding-left: 12px; padding-right: 12px; }
+  .card { padding: 14px; }
+  h1 { font-size: 20px; }
+  .tab-btn { font-size: 11px; padding: 4px 2px; }
+  .summary-msg { font-size: 13px; }
+  .big-num { font-size: 30px; }
+  .task-row { gap: 9px; }
+  .task-title { font-size: 14px; }
+  .task-time { font-size: 12px; }
+  .sleep-time-input { font-size: 14px; padding: 8px 6px; }
+  .sleep-time-input::-webkit-calendar-picker-indicator { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="header-left">
+      <h1 id="appHeading">Self-Study Map</h1>
+      <span class="header-meta" id="sleepMeta">Target bedtime 22:30</span>
+    </div>
+    <div class="header-right">
+      <span class="preset-chip" id="presetChip">Kids</span>
+      <nav class="lang-switch" aria-label="Language">
+        <span class="lang-current" aria-current="true">EN</span>
+        <a href="ko.html" lang="ko">KO</a>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Switch view">
+    <button type="button" class="tab-btn" id="tabToday" role="tab" aria-selected="true" data-tab="today">Today</button>
+    <button type="button" class="tab-btn" id="tabCalendar" role="tab" aria-selected="false" data-tab="calendar">Calendar</button>
+    <button type="button" class="tab-btn" id="tabGoals" role="tab" aria-selected="false" data-tab="goals">Goals &amp; Places</button>
+    <button type="button" class="tab-btn" id="tabSetup" role="tab" aria-selected="false" data-tab="setup">Setup</button>
+  </nav>
+
+  <!-- TODAY TAB -->
+  <div class="panel active" id="panel-today" role="tabpanel">
+    <section class="card">
+      <div class="date-strip">
+        <button type="button" class="icon-btn" id="prevDay" aria-label="Previous day">‹</button>
+        <button type="button" class="date-pill" id="todayLabel"></button>
+        <button type="button" class="icon-btn" id="nextDay" aria-label="Next day">›</button>
+      </div>
+      <button type="button" class="btn-soft jump-today" id="jumpToday" hidden>Back to today</button>
+      <div class="summary-top">
+        <div><span class="big-num" id="doneCount">0</span><span class="big-unit" id="totalCount">/ 10</span></div>
+        <div class="summary-msg" id="summaryMsg">Take it one step at a time!</div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="progressBar"></div></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--study)"></i>Study</span>
+        <span><i class="dot" style="background:var(--sport)"></i>Sport &amp; Move</span>
+        <span><i class="dot" style="background:var(--music)"></i>Creative</span>
+        <span><i class="dot" style="background:var(--life)"></i>Life</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title-row">
+        <h2>Today's Schedule</h2>
+        <span class="meta">Tap to mark done</span>
+      </div>
+      <div class="list" id="taskList"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title-row">
+        <h2>Wake &amp; Sleep Tracker</h2>
+        <span class="meta" id="sleepDuration" aria-live="polite">Sleep 8h 30m</span>
+      </div>
+      <div class="sleep-grid">
+        <div class="sleep-box">
+          <div class="sleep-box-head"><span>Wake time</span></div>
+          <input type="time" class="sleep-time-input" id="wakeTimeInput" value="07:30" aria-label="Wake time">
+          <button type="button" class="sleep-check-btn" id="wakeCheckBtn" role="checkbox" aria-checked="false">Check wake-up</button>
+        </div>
+        <div class="sleep-box">
+          <div class="sleep-box-head"><span>Bedtime</span></div>
+          <input type="time" class="sleep-time-input" id="sleepTimeInput" value="22:30" aria-label="Bedtime">
+          <button type="button" class="sleep-check-btn" id="sleepCheckBtn" role="checkbox" aria-checked="false">Check bedtime</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title-row">
+        <h2 id="blocksHeading">Screen-Time Blocks</h2>
+        <span class="meta" id="blockTotal">Used 0m / 2h 30m</span>
+      </div>
+      <div class="phone-grid" id="blockGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title-row">
+        <h2>One-line Reflection</h2>
+        <span class="saved-hint" id="noteHint"></span>
+      </div>
+      <textarea id="dayNote" placeholder="What went well today, or one thing to try tomorrow?"></textarea>
+    </section>
+  </div>
+
+  <!-- CALENDAR TAB -->
+  <div class="panel" id="panel-calendar" role="tabpanel">
+    <section class="card">
+      <div class="cal-head">
+        <button type="button" class="icon-btn" id="prevMonth" aria-label="Previous month">‹</button>
+        <div class="cal-month" id="calMonthTitle"></div>
+        <button type="button" class="icon-btn" id="nextMonth" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-dow">
+        <span class="sun">Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span class="sat">Sat</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend" style="margin-top:16px">
+        <span><i class="cal-badge-dot"></i>Complete (100%)</span>
+        <span><i class="cal-badge-dot mid"></i>In progress</span>
+        <span>Tap a date to jump to that day.</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- GOALS & PLACES TAB -->
+  <div class="panel" id="panel-goals" role="tabpanel">
+    <section class="card">
+      <div class="card-title-row">
+        <h2>Goals &amp; Places</h2>
+        <span class="meta" id="goalCount">0 items</span>
+      </div>
+      <form class="form-stack" id="goalForm" style="margin-bottom:12px">
+        <input type="text" id="goalText" placeholder="e.g. Aquarium, Science museum, Finish math workbook" maxlength="60">
+        <div class="row-2b">
+          <select id="goalType" aria-label="Type">
+            <option value="place">Place to Visit</option>
+            <option value="goal">Learning Goal</option>
+            <option value="bucket">Bucket List</option>
+          </select>
+          <input type="text" id="goalNote" placeholder="When? (e.g. Winter break)" maxlength="24">
+        </div>
+        <button type="submit" class="btn-primary">Add to list</button>
+      </form>
+      <div class="list" id="goalList"></div>
+    </section>
+  </div>
+
+  <!-- SETUP TAB -->
+  <div class="panel" id="panel-setup" role="tabpanel">
+    <section class="card">
+      <div class="card-title-row">
+        <h2>Choose a Preset</h2>
+        <span class="saved-hint" id="presetHint"></span>
+      </div>
+      <p class="help-text" style="margin-bottom:12px">Switching a preset replaces the schedule, target wake/bedtime and block limit in one tap.</p>
+      <div class="preset-grid" id="presetGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title-row">
+        <h2>Basics</h2>
+        <span class="saved-hint" id="profileHint"></span>
+      </div>
+      <div class="form-stack">
+        <label class="field-label">Title (e.g. Self-Study Map, Winter Break Routine)
+          <input type="text" id="cfgTitle" maxlength="30" placeholder="Self-Study Map">
+        </label>
+        <div class="row-2b">
+          <label class="field-label">Target wake time
+            <input type="time" id="cfgWake">
+          </label>
+          <label class="field-label">Target bedtime
+            <input type="time" id="cfgSleep">
+          </label>
+        </div>
+        <label class="field-label">Screen / focus block limit per day
+          <input type="text" id="cfgCap" maxlength="14" placeholder="2h 30m">
+        </label>
+        <button type="button" class="btn-primary" id="saveProfileBtn">Save basics</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title-row">
+        <h2>Schedule Items</h2>
+        <span style="display:flex;align-items:center;gap:8px"><span class="saved-hint" id="taskHint"></span><span class="meta" id="cfgTaskCount">0 items</span></span>
+      </div>
+      <form class="form-stack" id="addTaskForm" style="margin-bottom:14px">
+        <input type="text" id="newTaskTitle" placeholder="Item name (e.g. Reading 30 min, Jump rope)" maxlength="40">
+        <div class="row-3">
+          <input type="text" id="newTaskTime" placeholder="15:30–16:00" maxlength="20">
+          <input type="text" id="newTaskSub" placeholder="Note (optional)" maxlength="40">
+          <select id="newTaskCat" aria-label="Category">
+            <option value="study">Study</option>
+            <option value="sport">Sport &amp; Move</option>
+            <option value="music">Creative</option>
+            <option value="life">Life</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">Add item</button>
+      </form>
+      <div class="list" id="cfgTaskList"></div>
+      <div style="margin-top:14px">
+        <button type="button" class="btn-soft" id="resetTasksBtn">Reset to preset schedule</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title-row">
+        <h2>Data Backup</h2>
+        <span class="saved-hint" id="backupHint"></span>
+      </div>
+      <p class="help-text">Everything is saved in this browser only — nothing is sent anywhere. Export a JSON backup before switching devices or clearing browser data.</p>
+      <div class="backup-row">
+        <button type="button" class="btn-primary" id="exportBtn">Export JSON</button>
+        <button type="button" class="btn-soft btn-soft-lg" id="importBtn">Import JSON</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">Self-Study Map · by jenn · SeasonpickCo</footer>
+</div>
+
+<!-- FIRST-VISIT PRESET MODAL -->
+<div class="modal-backdrop" id="presetModal" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle" hidden>
+  <div class="modal-card">
+    <p class="modal-kicker">Welcome to Self-Study Map</p>
+    <h2 id="presetModalTitle">Who is this map for?</h2>
+    <p class="modal-desc">Pick one to start. You can switch presets anytime in Setup.</p>
+    <div class="preset-options" id="welcomePresetOptions"></div>
+  </div>
+</div>
+
+<script>
+const STORE = 'ssm:';
+
+const PRESETS = {
+  kids: {
+    id: 'kids',
+    name: 'Kids',
+    tagline: 'Subjects, sports, piano & reading — a gentle day that ends on time.',
+    wake: '07:30',
+    sleep: '22:30',
+    cap: '2h 30m',
+    blocksTitle: 'Screen-Time Blocks',
+    blocks: [
+      { id: 'k-p1', label: 'Screen 1', mins: 45, time: '12:30–13:15' },
+      { id: 'k-p2', label: 'Screen 2', mins: 50, time: '17:10–18:00' },
+      { id: 'k-p3', label: 'Screen 3', mins: 55, time: '20:00–20:55' }
+    ],
+    tasks: [
+      { id: 'k1',  time: '07:30–08:00', title: 'Wake up · Wash · Breakfast', sub: 'A glass of water to start', cat: 'life' },
+      { id: 'k2',  time: '09:00–09:50', title: 'Math', sub: '50 focused minutes', cat: 'study' },
+      { id: 'k3',  time: '10:05–10:45', title: 'English', sub: '40 minutes + a quick stretch', cat: 'study' },
+      { id: 'k4',  time: '10:45–11:25', title: 'Science', sub: 'Finish this and morning study is done!', cat: 'study' },
+      { id: 'k5',  time: '11:25–12:30', title: 'Lunch & Free Time', sub: '', cat: 'life' },
+      { id: 'k6',  time: '13:45–15:15', title: 'Taekwondo / Sports', sub: '2:00 class · pack your gear', cat: 'sport' },
+      { id: 'k7',  time: '15:45–16:25', title: 'Piano', sub: '40 minutes · play a favorite song too!', cat: 'music' },
+      { id: 'k8',  time: '16:40–17:10', title: 'Reading', sub: '30 minutes · any book you love', cat: 'study' },
+      { id: 'k9',  time: '18:00–19:00', title: 'Dinner', sub: '', cat: 'life' },
+      { id: 'k10', time: '19:00–20:00', title: 'Homework & Free Time', sub: 'Review mistakes, pack your bag', cat: 'life' },
+      { id: 'k11', time: '20:55–22:15', title: 'Shower · Wind Down', sub: 'Book, music, or a chat — screens off', cat: 'life' },
+      { id: 'k12', time: '22:30',       title: 'Brush Teeth · Bedtime', sub: 'Good sleep = super energy!', cat: 'life' }
+    ]
+  },
+  student: {
+    id: 'student',
+    name: 'Student',
+    tagline: 'Deep study blocks, practice sets & review — built for exam seasons.',
+    wake: '07:00',
+    sleep: '23:30',
+    cap: '1h 20m',
+    blocksTitle: 'Break / Screen-Time Blocks',
+    blocks: [
+      { id: 's-p1', label: 'Break 1', mins: 20, time: '10:00–10:20' },
+      { id: 's-p2', label: 'Break 2', mins: 30, time: '14:50–15:20' },
+      { id: 's-p3', label: 'Break 3', mins: 30, time: '21:00–21:30' }
+    ],
+    tasks: [
+      { id: 's1',  time: '07:00–07:30', title: 'Wake up · Breakfast', sub: 'Water, breakfast, a slow start', cat: 'life' },
+      { id: 's2',  time: '08:00–10:00', title: 'Deep Study Block 1', sub: '2 hours · one subject, phone in another room', cat: 'study' },
+      { id: 's3',  time: '10:20–12:20', title: 'Deep Study Block 2', sub: '2 hours · new chapter or past paper', cat: 'study' },
+      { id: 's4',  time: '12:20–13:20', title: 'Lunch & Walk', sub: 'Step outside for 15 minutes', cat: 'life' },
+      { id: 's5',  time: '13:30–14:50', title: 'Practice / Problem Sets', sub: 'Timed set · check answers right away', cat: 'study' },
+      { id: 's6',  time: '15:20–16:00', title: 'Exercise', sub: 'Run, stretch or gym · get outside', cat: 'sport' },
+      { id: 's7',  time: '16:10–17:20', title: 'Review & Notes', sub: 'Mistakes notebook & one-page summary', cat: 'study' },
+      { id: 's8',  time: '17:30–18:30', title: 'Dinner', sub: '', cat: 'life' },
+      { id: 's9',  time: '19:00–20:00', title: 'Homework & Catch-up', sub: 'Anything left from school today', cat: 'study' },
+      { id: 's10', time: '20:00–21:00', title: 'Free Time · Hobby', sub: 'Guitar, drawing, friends — your pick', cat: 'life' },
+      { id: 's11', time: '21:30–22:30', title: 'Wind Down · Plan Tomorrow', sub: 'Pack your bag, write 3 to-dos for tomorrow', cat: 'life' },
+      { id: 's12', time: '23:30',       title: 'Brush Teeth · Bedtime', sub: 'Lights out at 23:30 — you earned it', cat: 'life' }
+    ]
+  },
+  adult: {
+    id: 'adult',
+    name: 'Adult',
+    tagline: 'Deep work, skill practice, reading & an evening reset — for grown-up goals.',
+    wake: '06:30',
+    sleep: '23:00',
+    cap: '1h 20m',
+    blocksTitle: 'Break / Screen-Time Blocks',
+    blocks: [
+      { id: 'a-p1', label: 'Break 1', mins: 20, time: '10:00–10:20' },
+      { id: 'a-p2', label: 'Break 2', mins: 30, time: '14:30–15:00' },
+      { id: 'a-p3', label: 'Break 3', mins: 30, time: '20:30–21:00' }
+    ],
+    tasks: [
+      { id: 'a1',  time: '06:30–07:15', title: 'Morning Routine', sub: 'Water, stretch, light breakfast', cat: 'life' },
+      { id: 'a2',  time: '08:00–10:00', title: 'Deep Work / Study', sub: 'One clear outcome · notifications off', cat: 'study' },
+      { id: 'a3',  time: '10:20–12:00', title: 'Skill Practice', sub: 'Deliberate practice · 90 focused minutes', cat: 'study' },
+      { id: 'a4',  time: '12:00–13:00', title: 'Lunch & Walk', sub: 'Step outside for 15 minutes', cat: 'life' },
+      { id: 'a5',  time: '13:00–14:30', title: 'Deep Work / Study · Block 2', sub: 'Hardest task first', cat: 'study' },
+      { id: 'a6',  time: '15:00–16:00', title: 'Workout', sub: 'Gym, run, or a long walk', cat: 'sport' },
+      { id: 'a7',  time: '16:15–17:15', title: 'Reading / Language', sub: '20 pages or 15 minutes of a new language', cat: 'study' },
+      { id: 'a8',  time: '17:30–18:30', title: 'Dinner', sub: '', cat: 'life' },
+      { id: 'a9',  time: '19:00–20:00', title: 'Skill Practice', sub: 'Small drill or one project step', cat: 'study' },
+      { id: 'a10', time: '21:30–22:30', title: 'Evening Reset', sub: 'Tidy 10 min · plan tomorrow · screens off', cat: 'life' },
+      { id: 'a11', time: '23:00',       title: 'Brush Teeth · Bedtime', sub: 'Lights out · aim for 7–8 hours', cat: 'life' }
+    ]
+  }
+};
+
+const CAT_COLOR = {
+  study: 'var(--study)',
+  sport: 'var(--sport)',
+  music: 'var(--music)',
+  life:  'var(--life)'
+};
+const CAT_LABEL = { study: 'Study', sport: 'Sport & Move', music: 'Creative', life: 'Life' };
+const GOAL_TYPES = {
+  place:  { label: 'Place', color: 'var(--study)' },
+  goal:   { label: 'Learning Goal', color: 'var(--music)' },
+  bucket: { label: 'Bucket List', color: 'var(--sport)' }
+};
+const CHECK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtKeyDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function fmtLabelDate(d) {
+  return `${d.getMonth() + 1}/${d.getDate()} (${DAY_SHORT[d.getDay()]})`;
+}
+function formatMins(totalMins) {
+  totalMins = Math.max(0, Math.round(totalMins));
+  const h = Math.floor(totalMins / 60);
+  const m = totalMins % 60;
+  if (h && m) return `${h}h ${m}m`;
+  if (h) return `${h}h`;
+  return `${m}m`;
+}
+function parseMin(hhmm) {
+  if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return null;
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+}
+function parseCapMinutes(str) {
+  if (!str) return null;
+  const s = String(str).toLowerCase().trim();
+  let total = 0, matched = false;
+  const hm = s.match(/(\d+(?:\.\d+)?)\s*h/);
+  if (hm) { total += parseFloat(hm[1]) * 60; matched = true; }
+  const mm = s.match(/(\d+)\s*m/);
+  if (mm) { total += parseInt(mm[1], 10); matched = true; }
+  if (!matched) {
+    const n = parseInt(s, 10);
+    return isNaN(n) ? null : n;
+  }
+  return Math.round(total);
+}
+
+// Key-by-key localStorage helpers (all app keys start with `ssm:`)
+function lsGet(key, fallback = null) {
+  const v = localStorage.getItem(STORE + key);
+  return v === null ? fallback : v;
+}
+function lsSet(key, value) { localStorage.setItem(STORE + key, String(value)); }
+function lsDel(key) { localStorage.removeItem(STORE + key); }
+
+// Per-device navigation state (session only)
+let currentDate = new Date();
+let calYear = currentDate.getFullYear();
+let calMonth = currentDate.getMonth();
+const savedTab = sessionStorage.getItem('ssm_tab') || 'today';
+const savedDate = sessionStorage.getItem('ssm_date');
+if (savedDate && /^\d{4}-\d{2}-\d{2}$/.test(savedDate)) {
+  const [y, m, d] = savedDate.split('-').map(Number);
+  currentDate = new Date(y, m - 1, d);
+  calYear = y;
+  calMonth = m - 1;
+}
+function dateKey(d = currentDate) { return fmtKeyDate(d); }
+
+// ---------- Presets & config ----------
+function getPresetId() {
+  const id = lsGet('preset', 'kids');
+  return PRESETS[id] ? id : 'kids';
+}
+function getPreset() { return PRESETS[getPresetId()]; }
+function getTitle() { return lsGet('cfg:title', 'Self-Study Map'); }
+function getWakeTarget() { return lsGet('cfg:wake', getPreset().wake); }
+function getSleepTarget() { return lsGet('cfg:sleep', getPreset().sleep); }
+function getCap() { return lsGet('cfg:cap', getPreset().cap); }
+
+function writePresetTasks(preset) {
+  preset.tasks.forEach(t => lsSet(`task:${t.id}`, JSON.stringify(t)));
+  lsSet('task_ids', JSON.stringify(preset.tasks.map(t => t.id)));
+}
+function ensureInit() {
+  const pid = lsGet('preset', null);
+  if (!pid || !PRESETS[pid]) lsSet('preset', 'kids');
+  if (!lsGet('task_ids')) writePresetTasks(getPreset());
+}
+function applyPreset(presetId) {
+  const p = PRESETS[presetId];
+  if (!p) return false;
+  getTaskIds().forEach(id => lsDel(`task:${id}`));
+  lsSet('preset', presetId);
+  lsSet('cfg:wake', p.wake);
+  lsSet('cfg:sleep', p.sleep);
+  lsSet('cfg:cap', p.cap);
+  writePresetTasks(p);
+  // Follow the new target times for today unless they are already recorded.
+  const dk = dateKey();
+  if (lsGet(`wakeD:${dk}`) !== '1') lsDel(`wakeT:${dk}`);
+  if (lsGet(`sleepD:${dk}`) !== '1') lsDel(`sleepT:${dk}`);
+  renderAll();
+  return true;
+}
+
+// ---------- Tasks ----------
+function getTaskIds() {
+  const raw = lsGet('task_ids');
+  if (!raw) return getPreset().tasks.map(t => t.id);
+  try {
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+function getTaskById(id) {
+  const raw = lsGet(`task:${id}`);
+  if (raw) {
+    try { return JSON.parse(raw); } catch {}
+  }
+  for (const p of Object.values(PRESETS)) {
+    const t = p.tasks.find(x => x.id === id);
+    if (t) return t;
+  }
+  return null;
+}
+function getTasks() {
+  const list = getTaskIds().map(getTaskById).filter(Boolean);
+  return list.length ? list : getPreset().tasks;
+}
+function getTaskDone(id, dk = dateKey()) { return lsGet(`chk:${dk}:${id}`) === '1'; }
+function toggleTask(id) {
+  const k = `chk:${dateKey()}:${id}`;
+  if (lsGet(k) === '1') lsDel(k); else lsSet(k, '1');
+  renderToday();
+  renderCalendar();
+}
+
+// ---------- Blocks ----------
+function getBlockDone(id, dk = dateKey()) { return lsGet(`phone:${dk}:${id}`) === '1'; }
+function toggleBlock(id) {
+  const k = `phone:${dateKey()}:${id}`;
+  if (lsGet(k) === '1') lsDel(k); else lsSet(k, '1');
+  renderBlocks();
+}
+
+// ---------- Goals ----------
+function getGoalIds() {
+  const raw = lsGet('goal_ids');
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+function nextShortId(prefix, existingIds) {
+  let n = 1;
+  while (existingIds.includes(`${prefix}${n}`)) n++;
+  return `${prefix}${n}`;
+}
+
+// ---------- Tabs & hints ----------
+const hintTimers = {};
+function showHint(id, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  clearTimeout(hintTimers[id]);
+  hintTimers[id] = setTimeout(() => {
+    if (el.textContent === text) el.textContent = '';
+  }, 2200);
+}
+
+function switchTab(name) {
+  if (!['today', 'calendar', 'goals', 'setup'].includes(name)) name = 'today';
+  sessionStorage.setItem('ssm_tab', name);
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.setAttribute('aria-selected', String(b.dataset.tab === name));
+  });
+  document.querySelectorAll('.panel').forEach(p => {
+    p.classList.toggle('active', p.id === `panel-${name}`);
+  });
+  if (name === 'today') renderToday();
+  if (name === 'calendar') renderCalendar();
+  if (name === 'goals') renderGoals();
+  if (name === 'setup') renderSetup();
+}
+
+function renderAll() {
+  renderHeader();
+  renderToday();
+  renderCalendar();
+  renderGoals();
+  renderSetup();
+}
+
+function renderHeader() {
+  document.getElementById('appHeading').textContent = getTitle();
+  document.getElementById('sleepMeta').textContent = `Target bedtime ${getSleepTarget()}`;
+  document.getElementById('presetChip').textContent = getPreset().name;
+}
+
+// ---------- Today ----------
+function renderToday() {
+  const tasks = getTasks();
+  const dk = dateKey();
+  document.getElementById('todayLabel').textContent = fmtLabelDate(currentDate);
+  const todayStr = fmtKeyDate(new Date());
+  document.getElementById('jumpToday').hidden = (dk === todayStr);
+
+  const done = tasks.filter(t => getTaskDone(t.id, dk)).length;
+  const total = tasks.length || 1;
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = `/ ${tasks.length}`;
+  document.getElementById('progressBar').style.width = `${Math.round((done / total) * 100)}%`;
+
+  const msg = document.getElementById('summaryMsg');
+  if (done === 0) msg.textContent = 'Take it one step at a time!';
+  else if (done < Math.ceil(total * 0.4)) msg.textContent = 'Good start — keep it rolling!';
+  else if (done < Math.ceil(total * 0.7)) msg.textContent = 'Past halfway — nice work!';
+  else if (done < total) msg.textContent = 'Almost there — you\'ve got this!';
+  else msg.textContent = 'All clear! You owned today 🎉';
+
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  tasks.forEach(t => {
+    const isDone = getTaskDone(t.id, dk);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'task-row';
+    btn.setAttribute('role', 'checkbox');
+    btn.setAttribute('aria-checked', String(isDone));
+    btn.innerHTML = `
+      <span class="check">${CHECK_SVG}</span>
+      <span class="task-body">
+        <span class="task-title-line">
+          <i class="dot" style="background:${CAT_COLOR[t.cat] || 'var(--life)'}"></i>
+          <span class="task-title">${esc(t.title)}</span>
+        </span>
+        ${t.sub ? `<span class="task-sub">${esc(t.sub)}</span>` : ''}
+      </span>
+      <span class="task-time">${esc(t.time)}</span>
+    `;
+    btn.addEventListener('click', () => toggleTask(t.id));
+    list.appendChild(btn);
+  });
+
+  renderSleep();
+  renderBlocks();
+  document.getElementById('dayNote').value = lsGet(`note:${dk}`, '');
+  document.getElementById('noteHint').textContent = '';
+}
+
+function renderSleep() {
+  const dk = dateKey();
+  const wakeVal = lsGet(`wakeT:${dk}`, getWakeTarget());
+  const sleepVal = lsGet(`sleepT:${dk}`, getSleepTarget());
+  const wakeDone = lsGet(`wakeD:${dk}`) === '1';
+  const sleepDone = lsGet(`sleepD:${dk}`) === '1';
+  document.getElementById('wakeTimeInput').value = wakeVal;
+  document.getElementById('sleepTimeInput').value = sleepVal;
+  const wb = document.getElementById('wakeCheckBtn');
+  const sb = document.getElementById('sleepCheckBtn');
+  wb.setAttribute('aria-checked', String(wakeDone));
+  wb.textContent = wakeDone ? 'Woke up ✓' : 'Woke up';
+  sb.setAttribute('aria-checked', String(sleepDone));
+  sb.textContent = sleepDone ? 'In bed ✓' : 'In bed';
+
+  // Planned sleep: bedtime -> wake time (next morning)
+  const sm = parseMin(sleepVal);
+  const wm = parseMin(wakeVal);
+  const el = document.getElementById('sleepDuration');
+  if (sm !== null && wm !== null) {
+    let diff = wm - sm;
+    if (diff <= 0) diff += 1440;
+    el.textContent = `Sleep ${formatMins(diff)}`;
+  } else {
+    el.textContent = 'Pick both times';
+  }
+}
+
+function renderBlocks() {
+  const preset = getPreset();
+  const blocks = preset.blocks;
+  document.getElementById('blocksHeading').textContent = preset.blocksTitle;
+  const grid = document.getElementById('blockGrid');
+  grid.innerHTML = '';
+  let used = 0;
+  blocks.forEach(b => {
+    const isDone = getBlockDone(b.id);
+    if (isDone) used += b.mins;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'phone-tile';
+    btn.setAttribute('role', 'checkbox');
+    btn.setAttribute('aria-checked', String(isDone));
+    btn.innerHTML = `
+      <span class="phone-label">${esc(b.label)}</span>
+      <span class="phone-mins">${b.mins} min</span>
+      <span class="phone-sub">${esc(b.time)}</span>
+    `;
+    btn.addEventListener('click', () => toggleBlock(b.id));
+    grid.appendChild(btn);
+  });
+  const capMins = parseCapMinutes(getCap());
+  const over = capMins !== null && used > capMins;
+  const totalEl = document.getElementById('blockTotal');
+  totalEl.textContent = `Used ${formatMins(used)} / ${getCap()}${over ? ' · over limit' : ''}`;
+  totalEl.classList.toggle('over', over);
+}
+
+// ---------- Calendar ----------
+function renderCalendar() {
+  document.getElementById('calMonthTitle').textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const tasks = getTasks();
+  const total = tasks.length || 1;
+  const firstDow = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const prevLastDate = new Date(calYear, calMonth, 0).getDate();
+  const todayStr = fmtKeyDate(new Date());
+  const selectedStr = dateKey();
+
+  const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+  for (let i = 0; i < totalCells; i++) {
+    let dObj;
+    let isOther = false;
+    if (i < firstDow) {
+      dObj = new Date(calYear, calMonth - 1, prevLastDate - firstDow + i + 1);
+      isOther = true;
+    } else if (i >= firstDow + daysInMonth) {
+      dObj = new Date(calYear, calMonth + 1, i - (firstDow + daysInMonth) + 1);
+      isOther = true;
+    } else {
+      dObj = new Date(calYear, calMonth, i - firstDow + 1);
+    }
+    const ds = fmtKeyDate(dObj);
+    const done = tasks.filter(t => getTaskDone(t.id, ds)).length;
+    const pct = Math.round((done / total) * 100);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cal-cell' +
+      (isOther ? ' other' : '') +
+      (ds === todayStr ? ' today' : '') +
+      (ds === selectedStr ? ' selected' : '');
+    let badge = '';
+    if (done === tasks.length && tasks.length > 0) badge = '<i class="cal-badge-dot"></i>';
+    else if (done > 0) badge = '<i class="cal-badge-dot mid"></i>';
+
+    btn.innerHTML = `
+      <span class="cal-day">${dObj.getDate()}</span>
+      <span class="cal-dot-row">${badge}</span>
+      <span class="cal-pct">${done > 0 ? pct + '%' : ''}</span>
+    `;
+    btn.addEventListener('click', () => {
+      currentDate = dObj;
+      calYear = dObj.getFullYear();
+      calMonth = dObj.getMonth();
+      sessionStorage.setItem('ssm_date', fmtKeyDate(currentDate));
+      switchTab('today');
+    });
+    grid.appendChild(btn);
+  }
+}
+
+// ---------- Goals & Places ----------
+function renderGoals() {
+  const ids = getGoalIds();
+  const list = document.getElementById('goalList');
+  list.innerHTML = '';
+  let count = 0;
+  ids.forEach(id => {
+    const raw = lsGet(`goal:${id}`);
+    if (!raw) return;
+    let item;
+    try { item = JSON.parse(raw); } catch { return; }
+    count++;
+    const meta = GOAL_TYPES[item.type] || GOAL_TYPES.goal;
+    const row = document.createElement('div');
+    row.className = 'item-with-del';
+    const main = document.createElement('button');
+    main.type = 'button';
+    main.className = 'wish-main';
+    main.setAttribute('role', 'checkbox');
+    main.setAttribute('aria-checked', String(!!item.done));
+    main.innerHTML = `
+      <span class="check">${CHECK_SVG}</span>
+      <span class="wish-body">
+        <span class="wish-text">${esc(item.text)}</span>
+        <span class="wish-sub">
+          <span class="goal-tag" style="color:${meta.color}">${meta.label}</span>
+          ${item.note ? `<span class="wish-note">${esc(item.note)}</span>` : ''}
+        </span>
+      </span>
+    `;
+    main.addEventListener('click', () => {
+      item.done = !item.done;
+      lsSet(`goal:${id}`, JSON.stringify(item));
+      renderGoals();
+    });
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'del-btn';
+    del.textContent = 'Delete';
+    del.addEventListener('click', () => {
+      lsDel(`goal:${id}`);
+      lsSet('goal_ids', JSON.stringify(getGoalIds().filter(x => x !== id)));
+      renderGoals();
+    });
+    row.appendChild(main);
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+  document.getElementById('goalCount').textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
+  if (count === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = 'Nothing here yet. Add a place to visit, a learning goal, or a bucket-list idea!';
+    list.appendChild(empty);
+  }
+}
+
+// ---------- Setup ----------
+function renderPresetGrid() {
+  const grid = document.getElementById('presetGrid');
+  grid.innerHTML = '';
+  const currentId = getPresetId();
+  Object.values(PRESETS).forEach(p => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-card';
+    btn.setAttribute('aria-pressed', String(p.id === currentId));
+    btn.dataset.preset = p.id;
+    btn.innerHTML = `
+      <span class="pc-head">
+        <span class="pc-name">${esc(p.name)}</span>
+        <span class="pc-state">${p.id === currentId ? 'Current ✓' : 'Use'}</span>
+      </span>
+      <span class="pc-desc">${esc(p.tagline)}</span>
+      <span class="pc-meta">Wake ${p.wake} · Bedtime ${p.sleep} · ${p.tasks.length} items</span>
+    `;
+    btn.addEventListener('click', () => {
+      if (p.id === getPresetId()) return;
+      if (!confirm(`Switch to the ${p.name} preset? The schedule, target wake/bedtime, and block limit will be replaced.`)) return;
+      applyPreset(p.id);
+      showHint('presetHint', `${p.name} preset applied ✓`);
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function renderSetup() {
+  document.getElementById('cfgTitle').value = getTitle();
+  document.getElementById('cfgWake').value = getWakeTarget();
+  document.getElementById('cfgSleep').value = getSleepTarget();
+  document.getElementById('cfgCap').value = getCap();
+
+  renderPresetGrid();
+
+  const tasks = getTasks();
+  document.getElementById('cfgTaskCount').textContent = `${tasks.length} ${tasks.length === 1 ? 'item' : 'items'}`;
+  const list = document.getElementById('cfgTaskList');
+  list.innerHTML = '';
+  tasks.forEach(t => {
+    const row = document.createElement('div');
+    row.className = 'item-with-del';
+    row.innerHTML = `
+      <div class="cfg-task-info">
+        <i class="dot" style="background:${CAT_COLOR[t.cat] || 'var(--life)'}"></i>
+        <div class="cfg-task-text">
+          <span class="cfg-task-title">${esc(t.title)}</span>
+          <span class="cfg-task-meta">${esc(t.time)} · ${CAT_LABEL[t.cat] || 'Life'}</span>
+        </div>
+      </div>
+    `;
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'del-btn';
+    del.textContent = 'Delete';
+    del.addEventListener('click', () => {
+      const nextIds = getTaskIds().filter(x => x !== t.id);
+      if (nextIds.length === 0) {
+        showHint('taskHint', 'Keep at least one item.');
+        return;
+      }
+      lsDel(`task:${t.id}`);
+      lsSet('task_ids', JSON.stringify(nextIds));
+      renderSetup();
+      renderToday();
+      renderCalendar();
+      showHint('taskHint', 'Item deleted');
+    });
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+
+// ---------- Welcome modal (first visit) ----------
+function openWelcomeModal() {
+  const box = document.getElementById('welcomePresetOptions');
+  box.innerHTML = '';
+  Object.values(PRESETS).forEach(p => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-option';
+    btn.dataset.preset = p.id;
+    btn.innerHTML = `
+      <span class="preset-option-name">${esc(p.name)}</span>
+      <span class="preset-option-desc">${esc(p.tagline)}</span>
+      <span class="preset-option-meta">Wake ${p.wake} · Bedtime ${p.sleep} · ${p.tasks.length} items</span>
+    `;
+    btn.addEventListener('click', () => {
+      applyPreset(p.id);
+      lsSet('onboarded', '1');
+      document.getElementById('presetModal').hidden = true;
+    });
+    box.appendChild(btn);
+  });
+  document.getElementById('presetModal').hidden = false;
+}
+
+// ---------- Data backup ----------
+function collectBackupData() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(STORE)) data[k] = localStorage.getItem(k);
+  }
+  return data;
+}
+function exportBackup() {
+  const payload = {
+    app: 'self-study-map',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: collectBackupData()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `self-study-map-backup-${fmtKeyDate(new Date())}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showHint('backupHint', 'Backup downloaded ✓');
+}
+function importBackupFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(String(reader.result));
+      if (!obj || obj.app !== 'self-study-map' || !obj.data || typeof obj.data !== 'object') {
+        throw new Error('not a Self-Study Map backup');
+      }
+      const entries = Object.entries(obj.data);
+      if (!entries.length || entries.some(([k, v]) => !k.startsWith(STORE) || typeof v !== 'string')) {
+        throw new Error('bad data');
+      }
+      if (!confirm('Restore this backup? It will replace the data saved in this browser.')) return;
+      Object.keys(collectBackupData()).forEach(k => localStorage.removeItem(k));
+      entries.forEach(([k, v]) => localStorage.setItem(k, v));
+      ensureInit();
+      renderAll();
+      switchTab(sessionStorage.getItem('ssm_tab') || 'setup');
+      showHint('backupHint', 'Backup restored ✓');
+    } catch (err) {
+      showHint('backupHint', 'Could not read this file — choose a Self-Study Map backup.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ---------- Event bindings ----------
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+document.getElementById('prevDay').addEventListener('click', () => {
+  currentDate.setDate(currentDate.getDate() - 1);
+  calYear = currentDate.getFullYear();
+  calMonth = currentDate.getMonth();
+  sessionStorage.setItem('ssm_date', dateKey());
+  renderToday();
+});
+document.getElementById('nextDay').addEventListener('click', () => {
+  currentDate.setDate(currentDate.getDate() + 1);
+  calYear = currentDate.getFullYear();
+  calMonth = currentDate.getMonth();
+  sessionStorage.setItem('ssm_date', dateKey());
+  renderToday();
+});
+document.getElementById('jumpToday').addEventListener('click', () => {
+  currentDate = new Date();
+  calYear = currentDate.getFullYear();
+  calMonth = currentDate.getMonth();
+  sessionStorage.setItem('ssm_date', dateKey());
+  renderToday();
+});
+document.getElementById('todayLabel').addEventListener('click', () => switchTab('calendar'));
+
+document.getElementById('wakeTimeInput').addEventListener('change', e => {
+  if (e.target.value) lsSet(`wakeT:${dateKey()}`, e.target.value);
+  renderSleep();
+});
+document.getElementById('sleepTimeInput').addEventListener('change', e => {
+  if (e.target.value) lsSet(`sleepT:${dateKey()}`, e.target.value);
+  renderSleep();
+});
+document.getElementById('wakeCheckBtn').addEventListener('click', () => {
+  const k = `wakeD:${dateKey()}`;
+  if (lsGet(k) === '1') lsDel(k); else lsSet(k, '1');
+  renderSleep();
+});
+document.getElementById('sleepCheckBtn').addEventListener('click', () => {
+  const k = `sleepD:${dateKey()}`;
+  if (lsGet(k) === '1') lsDel(k); else lsSet(k, '1');
+  renderSleep();
+});
+
+document.getElementById('prevMonth').addEventListener('click', () => {
+  calMonth--;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+});
+document.getElementById('nextMonth').addEventListener('click', () => {
+  calMonth++;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+});
+
+document.getElementById('goalForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const textEl = document.getElementById('goalText');
+  const typeEl = document.getElementById('goalType');
+  const noteEl = document.getElementById('goalNote');
+  const text = textEl.value.trim();
+  if (!text) { textEl.focus(); return; }
+  const ids = getGoalIds();
+  const id = nextShortId('g', ids);
+  lsSet(`goal:${id}`, JSON.stringify({ text, type: typeEl.value, note: noteEl.value.trim(), done: false }));
+  ids.push(id);
+  lsSet('goal_ids', JSON.stringify(ids));
+  textEl.value = '';
+  noteEl.value = '';
+  renderGoals();
+});
+
+document.getElementById('saveProfileBtn').addEventListener('click', () => {
+  const title = document.getElementById('cfgTitle').value.trim() || 'Self-Study Map';
+  const wake = document.getElementById('cfgWake').value;
+  const sleep = document.getElementById('cfgSleep').value;
+  const cap = document.getElementById('cfgCap').value.trim() || getPreset().cap;
+  lsSet('cfg:title', title);
+  if (/^\d{2}:\d{2}$/.test(wake)) lsSet('cfg:wake', wake);
+  if (/^\d{2}:\d{2}$/.test(sleep)) lsSet('cfg:sleep', sleep);
+  lsSet('cfg:cap', cap);
+  renderHeader();
+  renderToday();
+  renderSetup();
+  showHint('profileHint', 'Saved ✓');
+});
+
+document.getElementById('addTaskForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const titleEl = document.getElementById('newTaskTitle');
+  const timeEl = document.getElementById('newTaskTime');
+  const subEl = document.getElementById('newTaskSub');
+  const catEl = document.getElementById('newTaskCat');
+  const title = titleEl.value.trim();
+  if (!title) { titleEl.focus(); return; }
+  const ids = getTaskIds();
+  const id = nextShortId('t', ids);
+  const task = {
+    id,
+    title,
+    time: timeEl.value.trim() || 'Flexible time',
+    sub: subEl.value.trim(),
+    cat: catEl.value
+  };
+  lsSet(`task:${id}`, JSON.stringify(task));
+  ids.push(id);
+  lsSet('task_ids', JSON.stringify(ids));
+  titleEl.value = '';
+  timeEl.value = '';
+  subEl.value = '';
+  renderSetup();
+  renderToday();
+  renderCalendar();
+  showHint('taskHint', 'Item added ✓');
+});
+
+document.getElementById('resetTasksBtn').addEventListener('click', () => {
+  const p = getPreset();
+  if (!confirm(`Reset the schedule to the ${p.name} preset? Custom items will be removed.`)) return;
+  getTaskIds().forEach(id => lsDel(`task:${id}`));
+  writePresetTasks(p);
+  renderSetup();
+  renderToday();
+  renderCalendar();
+  showHint('taskHint', 'Schedule reset ✓');
+});
+
+let noteTimer;
+document.getElementById('dayNote').addEventListener('input', e => {
+  const val = e.target.value;
+  const k = `note:${dateKey()}`;
+  const hint = document.getElementById('noteHint');
+  hint.textContent = 'Saving…';
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => {
+    if (val.trim() === '') lsDel(k);
+    else lsSet(k, val);
+    hint.textContent = 'Saved ✓';
+  }, 250);
+});
+
+document.getElementById('exportBtn').addEventListener('click', exportBackup);
+document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  importBackupFile(file);
+  e.target.value = '';
+});
+
+// ---------- Boot ----------
+ensureInit();
+renderHeader();
+switchTab(savedTab);
+if (lsGet('onboarded') !== '1') openWelcomeModal();
+</script>
+</body>
+</html>
