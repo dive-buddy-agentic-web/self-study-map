@@ -3,8 +3,8 @@
 A calm, minimal daily study & routine tracker that runs entirely in your browser.
 Built for **kids, students and adults** — pick a preset, follow the day, and keep a gentle record of sleep, screen-time blocks, goals and places.
 
-**Live (English):** https://y5mk24p6yb-ship-it.github.io/self-study-map/
-**한국어 버전:** https://y5mk24p6yb-ship-it.github.io/self-study-map/ko.html
+**Live (English):** https://dive-buddy-agentic-web.github.io/self-study-map/
+**한국어 버전:** https://dive-buddy-agentic-web.github.io/self-study-map/ko.html
 
 ---
 
@@ -38,7 +38,7 @@ There is no account, no analytics, no tracking and no server. Everything you typ
 ## Run locally
 
 ```bash
-git clone https://github.com/y5mk24p6yb-ship-it/self-study-map.git
+git clone https://github.com/dive-buddy-agentic-web/self-study-map.git
 cd self-study-map
 open index.html        # macOS  (or double-click the file)
 # xdg-open index.html  # Linux
